@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ✏️ Replace "Lab Name" / "PI Name" placeholders throughout. Team, tools and publications live in the DATA block near the bottom. -->
+<title>Computational Microbiome Research Group · WPI-Bio2Q, Keio University</title>
+<meta name="description" content="The Computational Microbiome Research Group (Daniel R. Mende) at WPI-Bio2Q, Keio University, develops and applies computational methods to understand the human gut microbiome across scales — from genes and genomes to host interactions.">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#001f3f; --bg2:#03264b; --card:#0a2d52; --line:#1c4470;
+  --text:#eef3f8; --muted:#a9bcd0; --dim:#7088a3;
+  --green:#2ECC40; --yellow:#FFDC00; --orange:#FF851B; --red:#FF4136; --aqua:#7FDBFF;
+  --radius:18px; --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html{background:var(--bg)}
+body{margin:0;background:transparent;color:var(--text);font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(0,31,63,.82);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.scrolled{border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:600}
+.brand:hover{text-decoration:none}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.2}
+.nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);font-size:14px}
+.nav ul a:hover{color:var(--text);text-decoration:none}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer}
+
+/* background photos */
+.bgstage{position:fixed;inset:0;z-index:-2;overflow:hidden;background:var(--bg)}
+.bgstage .ph{position:absolute;inset:-3%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+.bgstage .ph.on{opacity:1;animation:kb 26s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+.bgshade{position:fixed;inset:0;z-index:-1;background:var(--bg);opacity:var(--shade,.45);pointer-events:none}
+.photo-cap{position:absolute;right:20px;bottom:16px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:rgba(238,243,248,.8);background:rgba(0,31,63,.55);padding:4px 10px;border-radius:999px;transition:opacity .6s}
+@media (prefers-reduced-motion:reduce){.bgstage .ph.on{animation:none}.bgstage .ph{transition:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:72px 0 88px;background:linear-gradient(90deg,rgba(0,31,63,.9) 0%,rgba(0,31,63,.6) 50%,rgba(0,31,63,.2) 100%)}
+.hero .lead{color:#cdd9e6}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:70%;height:120%;background:radial-gradient(closest-side,rgba(46,204,64,.12),transparent 70%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--green);letter-spacing:.04em;margin-bottom:18px}
+.hero h1{font-size:clamp(38px,5.4vw,64px);letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--green);font-weight:400}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:34ch;margin:22px 0 32px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--line);color:var(--text);font-size:15px;font-weight:500;background:var(--bg2);transition:transform .15s,border-color .15s}
+.btn:hover{text-decoration:none;border-color:var(--green);transform:translateY(-1px)}
+.btn.primary{background:var(--green);color:#001f3f;border-color:var(--green)}
+.viz{position:relative;aspect-ratio:1;border-radius:24px;background:radial-gradient(circle at 50% 50%,#0a2d52,#001a35 70%);border:1px solid var(--line);overflow:hidden}
+.viz canvas{width:100%;height:100%;display:block}
+.viz img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+.viz img[hidden]{display:none}
+.viz.has-img img{object-fit:cover;object-position:50% 50%;transform:scale(2);background:transparent;
+  filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}  /* white becomes transparent, black lines turn light, colours keep their hue */  /* fills the square frame; object-position picks which part shows, scale sets the zoom (1 = none) */
+.viz .cap{position:absolute;left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--dim)}
+.legend{display:flex;gap:12px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+/* sections */
+section{padding:88px 0;border-top:1px solid var(--line);background:rgba(0,31,63,.45)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(30px,3.6vw,42px)}
+.sec-head p{color:var(--muted);max-width:52ch;margin:0}
+.num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--dim);display:block;margin-bottom:10px}
+
+/* research */
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.theme{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;position:relative;overflow:hidden}
+.theme svg{width:46px;height:46px;margin-bottom:18px}
+.theme h3{font-size:24px;margin-bottom:10px}
+.theme p{color:var(--muted);margin:0 0 16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.tags li{font-family:"IBM Plex Mono",monospace;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.theme::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.flow{margin-top:28px;background:var(--bg2);border:1px dashed var(--line);border-radius:var(--radius);padding:20px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+.flow b{color:var(--text);font-weight:500}
+.flow span.arrow{color:var(--dim)}
+
+/* PI */
+.pi{display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:start}
+.portrait{aspect-ratio:4/5;border-radius:var(--radius);background:linear-gradient(160deg,#0d3561,#03264b);border:1px solid var(--line);display:grid;place-items:center;color:var(--dim);font-family:"IBM Plex Mono",monospace;font-size:13px;overflow:hidden}
+.portrait img{width:100%;height:100%;object-fit:cover}
+.pi h3{font-size:32px}
+.pi .role{color:var(--green);margin:6px 0 20px;font-weight:500}
+.pi p{color:var(--muted);margin:0 0 14px;max-width:62ch}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:14px}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.member{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:center}
+.avatar{width:76px;height:76px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-family:Fraunces,serif;font-size:26px;color:#001f3f;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.member b{display:block;font-weight:600}
+.member span{color:var(--muted);font-size:14px}
+.member.wide{grid-column:span 2;display:grid;grid-template-columns:auto 1fr;gap:0 18px;align-items:start;text-align:left}
+.member.wide .avatar{margin:0;width:88px;height:88px}
+.member.wide p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+@media (max-width:560px){.member.wide{grid-column:1/-1;grid-template-columns:1fr;text-align:center}.member.wide .avatar{margin:0 auto 12px}}
+.member.you{border-style:dashed;background:transparent;color:inherit;display:block}
+.member.you:hover{border-color:var(--green);text-decoration:none}
+.member.you .avatar{background:transparent;border:1.5px dashed var(--green);color:var(--green)}
+.join{margin-top:28px;color:var(--muted);max-width:70ch}
+.alumni{margin-top:28px;font-size:14px;color:var(--dim)}
+.alumni b{color:var(--muted);font-weight:500}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column}
+.tool .kind{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--yellow);margin-bottom:8px}
+.tool h3{font-size:22px;margin-bottom:8px}
+.tool p{color:var(--muted);margin:0 0 18px;flex:1}
+.tool .links{margin-top:0}
+
+/* pubs */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filters button{font:inherit;font-size:13px;background:var(--bg2);border:1px solid var(--line);color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer}
+.filters button.on{background:var(--green);color:#001f3f;border-color:var(--green)}
+.pubs{list-style:none;margin:0;padding:0}
+.pub{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.pub .yr{font-family:"IBM Plex Mono",monospace;color:var(--dim);font-size:14px;padding-top:2px}
+.pub h3{font-family:Inter,sans-serif;font-size:17px;font-weight:600;line-height:1.4;margin-bottom:4px}
+.pub p{margin:0;color:var(--muted);font-size:14.5px}
+.pub p i{color:var(--text);font-style:italic}
+.pub .me{color:var(--text);text-decoration:underline;text-decoration-color:var(--green);text-underline-offset:3px}
+.more{margin-top:24px}
+
+/* news */
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.news article{border-left:2px solid var(--green);padding:2px 0 2px 18px}
+.news time{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--dim)}
+.news p{margin:6px 0 0;color:var(--muted)}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.contact dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:12px 16px}
+.contact dt{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--dim);padding-top:2px}
+.contact dd{margin:0}
+.map{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:280px;background:var(--card)}
+.map iframe{width:100%;height:100%;min-height:280px;border:0;filter:invert(.9) hue-rotate(160deg) saturate(.6)}
+footer{padding:36px 0;border-top:1px solid var(--line);background:rgba(0,31,63,.7);color:var(--dim);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* responsive */
+@media (max-width:900px){
+  .hero-grid,.pi,.contact{grid-template-columns:1fr}
+  .themes,.tools,.news{grid-template-columns:1fr}
+  .viz{max-width:460px;width:100%;margin:0 auto}
+  .pi .portrait{max-width:240px}
+  .menu-btn{display:block}
+  .nav ul{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 20px}
+  .nav ul.open{display:flex}
+  .nav ul a{display:block;padding:12px 0;font-size:16px}
+}
+@media (max-width:520px){
+  section{padding:64px 0}
+  .hero{padding:44px 0 64px}
+  .pub{grid-template-columns:1fr;gap:4px}
+  .contact dl{grid-template-columns:1fr;gap:2px}
+  .contact dd{margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+<div class="bgstage" id="bgstage" aria-hidden="true"></div>
+<div class="bgshade" id="bgshade"></div>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-30 24 24)"><rect x="6" y="15" width="36" height="18" rx="9" fill="#FFDC00"/><path d="M11 24H15M15 20V28M15 20H21M15 28H23M21 18V22M21 18H31M21 22H28M23 26V30M23 26H31M23 30H32" fill="none" stroke="#001f3f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <span>Computational Microbiome Group<small>WPI-Bio2Q · Keio University</small></span>
+    </a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false">Menu</button>
+    <ul>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#people">People</a></li>
+      <li><a href="#tools">Tools &amp; Data</a></li>
+      <li><a href="#publications">Publications</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">// <a href="https://bio2q.keio.ac.jp/" target="_blank" rel="noopener">WPI-Bio2Q</a> · Keio University · Tokyo</div>
+      <h1>Understanding the gut microbiome <em>across</em> scales.</h1>
+      <p class="lead">From genes and proteins to genomes, communities and the human host — we build and apply computational methods to integrate multi-omics data and understand <b>microbiome function in health and disease</b>.</p>
+      <div class="btns">
+        <a class="btn primary" href="#research">Our research</a>
+        <a class="btn" href="#publications">Read papers</a>
+        <a class="btn" href="#people">Join the lab</a>
+      </div>
+    </div>
+    <!-- HERO FIGURE: drop your image at img/hero-figure.png (square-ish works best; .jpg/.svg fine too — update src + caption).
+         Until that file exists, an animated placeholder is shown instead. -->
+    <figure class="viz" style="margin:0">
+      <img id="heroImg" src="img/hero-figure.png" alt="Lab figure" hidden>
+      <canvas id="tree" aria-hidden="true"></canvas>
+      <figcaption class="cap" id="heroCap"><span>phylogeny · <span id="nleaf">0</span> MAGs</span>
+        <span class="legend"><span><i style="background:#2ECC40"></i>DNA</span><span><i style="background:#FFDC00"></i>RNA</span><span><i style="background:#FF4136"></i>protein</span></span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="photo-cap" id="photoCap"></div>
+</div>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="num">01 / research</span><h2>Function, evolution &amp; health of the gut microbiome</h2></div>
+      <p>We aim for a holistic, integrated functional understanding of the microbial communities that make up the human gut microbiome, by developing and applying new computational methods.</p>
+    </div>
+    <div class="themes">
+      <article class="theme reveal" style="--c:var(--red)">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="1.6" aria-hidden="true"><circle cx="24" cy="24" r="18" stroke="#2ECC40"/><circle cx="24" cy="24" r="12.5" stroke="#FFDC00"/><circle cx="24" cy="24" r="7" stroke="#FF4136"/><circle cx="24" cy="24" r="2" fill="#FF851B" stroke="none"/></svg>
+        <h3>Function &amp; integration</h3>
+        <p>What are gut microbes actually doing? We develop computational methods that integrate multi-omics data with mechanistic knowledge and microbial traits into models that explain, and ultimately predict, microbiome function.</p>
+        <ul class="tags"><li>multi-omics integration</li><li>gene &amp; protein function</li><li>metabolism</li><li>predictive models</li></ul>
+      </article>
+      <article class="theme reveal" style="--c:var(--yellow)">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#FFDC00" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 40V28h10V16h10V8M18 28h10v6M28 16h10v10M38 26v8M28 34v6"/><circle cx="28" cy="8" r="2"/><circle cx="38" cy="34" r="2"/><circle cx="28" cy="40" r="2"/><circle cx="8" cy="40" r="2"/></svg>
+        <h3>Evolution</h3>
+        <p>An evolution-based perspective tells us why microbes are the way they are. We study how genes and genomes evolve, and use that history to interpret function and diversity. Going beyond the species level, we resolve strains directly from metagenomes to track how gut microbes diversify, adapt and spread within and between people.</p>
+        <ul class="tags"><li>gene &amp; genome evolution</li><li>strains from metagenomes</li><li>comparative genomics</li><li>phylogenomics</li></ul>
+      </article>
+      <article class="theme reveal" style="--c:var(--green)">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#2ECC40" stroke-width="1.6" aria-hidden="true"><circle cx="16" cy="18" r="7"/><circle cx="32" cy="14" r="5"/><circle cx="30" cy="32" r="9"/><circle cx="13" cy="35" r="4"/><path d="M22 21l3 4M21 16l6-1M17 31l4-1" stroke-dasharray="2 3"/></svg>
+        <h3>Microbiomes across life &amp; health</h3>
+        <p>What does a high-performing microbiome look like? Working with human cohorts across the lifespan, from newborns to centenarians, we look for microbial features that support health and resilience, and for what goes wrong in disease and inflammation.</p>
+        <ul class="tags"><li>lifespan</li><li>high-performing microbiomes</li><li>disease &amp; inflammation</li><li>cohorts</li></ul>
+      </article>
+    </div>
+    <div class="flow reveal">
+      <b>scales</b><span class="arrow">·</span>proteins &amp; genes<span class="arrow">→</span>organisms &amp; genomes<span class="arrow">→</span>communities<span class="arrow">→</span>human host<span class="arrow">→</span>populations
+    </div>
+    <div class="flow reveal" style="margin-top:12px">
+      <b>data</b><span class="arrow">·</span>(meta)genomics<span class="arrow">+</span>(meta)transcriptomics<span class="arrow">+</span>metabolomics<span class="arrow">+</span>mechanistic knowledge &amp; traits<span class="arrow">→</span>integrated models
+    </div>
+  </div>
+</section>
+
+<!-- PI + TEAM -->
+<section id="people">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="num">02 / people</span><h2>The team</h2></div></div>
+
+    <div class="pi reveal">
+      <div class="portrait"><img src="img/58_Daniel-Mende_PI.jpg" alt="Portrait of Daniel R. Mende"></div>
+      <div>
+        <h3>Daniel R. Mende</h3>
+        <div class="role">Group Leader · Computational Microbiome Research Group, <a href="https://bio2q.keio.ac.jp/" target="_blank" rel="noopener">WPI-Bio2Q</a>, Keio University</div>
+        <p>I am Daniel and I lead the Computational Microbiome Research Group of the WPI-Bio2Q at Keio University. The goal of my research is to understand the microbial communities constituting the human microbiome, their inner workings and interactions with their host and environment.</p>
+        <p>To achieve this goal, I use computational tools to process and analyze large datasets of ‘omics data at different levels of complexity, ranging from gene function and evolution to community-wide interactions.</p>
+        <div class="links"><a href="https://scholar.google.com/citations?user=q4JtNUkAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar ↗</a><a href="https://orcid.org/0000-0001-6831-4557" target="_blank" rel="noopener">ORCID ↗</a><a href="https://github.com/pangenomics" target="_blank" rel="noopener">GitHub ↗</a><a href="https://bsky.app/profile/pangenomics.bsky.social" target="_blank" rel="noopener">Bluesky ↗</a><a href="mailto:mende@keio.jp">mende@keio.jp</a></div>
+      </div>
+    </div>
+
+    <div style="height:48px"></div>
+    <div class="team" id="team"></div>
+    <p class="join reveal">We're always happy to hear from students and postdocs excited about the human microbiome, multi-omics integration, microbial evolution, or building computational methods. Send a short note on your interests and your CV to <a href="mailto:mende@keio.jp">mende@keio.jp</a>.</p>
+    <p class="alumni" id="alumni"></p>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="num">03 / tools &amp; data</span><h2>Open software &amp; resources</h2></div>
+      <p>We develop and contribute to tools and reference databases used across the microbiome research community.</p>
+    </div>
+    <div class="tools" id="toolgrid"></div>
+  </div>
+</section>
+
+<!-- PUBLICATIONS -->
+<section id="publications">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="num">04 / publications</span><h2>Selected publications</h2></div>
+      <p>Full list on <a href="https://scholar.google.com/citations?user=q4JtNUkAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a> or <a href="https://orcid.org/0000-0001-6831-4557" target="_blank" rel="noopener">ORCID</a>.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <ol class="pubs" id="pubs"></ol>
+    <button class="btn more" id="more">Show more</button>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="news">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="num">05 / news</span><h2>Lab news</h2></div></div>
+    <div class="news" id="newsgrid"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head reveal"><div><span class="num">06 / contact</span><h2>Get in touch</h2></div><p>We welcome collaborations, samples to explore, invitations to talk, and prospective lab members.</p></div>
+    <div class="contact">
+      <dl class="reveal">
+        <dt>email</dt><dd><a href="mailto:mende@keio.jp">mende@keio.jp</a></dd>
+        <dt>address</dt><dd>Computational Microbiome Research Group<br><a href="https://bio2q.keio.ac.jp/" target="_blank" rel="noopener">WPI-Bio2Q</a>, Keio University<br>35 Shinanomachi, Shinjuku-ku, Tokyo 160-8582, Japan</dd>
+        <dt>institute</dt><dd><a href="https://bio2q.keio.ac.jp/" target="_blank" rel="noopener">bio2q.keio.ac.jp ↗</a></dd>
+        <dt>profiles</dt><dd><a href="https://scholar.google.com/citations?user=q4JtNUkAAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a> · <a href="https://orcid.org/0000-0001-6831-4557" target="_blank" rel="noopener">ORCID</a></dd>
+        <dt>social</dt><dd><a href="https://github.com/pangenomics" target="_blank" rel="noopener">GitHub</a> · <a href="https://bsky.app/profile/pangenomics.bsky.social" target="_blank" rel="noopener">Bluesky @pangenomics.bsky.social</a></dd>
+      </dl>
+      <div class="map reveal">
+        <!-- Replace bbox/marker with your building's coordinates (openstreetmap.org → Share → HTML) -->
+        <iframe title="Map" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=139.708%2C35.676%2C139.728%2C35.688&amp;layer=mapnik&amp;marker=35.6818%2C139.7180"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> Computational Microbiome Research Group · <a href="https://bio2q.keio.ac.jp/" target="_blank" rel="noopener">WPI-Bio2Q</a>, Keio University</span><span>Built with plain HTML — no trackers.</span></div></footer>
+
+<script>
+/* ================= DATA — edit me ================= */
+const TEAM = [
+  {name:"Léonard Dubois",    role:"Postdoc · strain diversity & pangenomes", img:"img/77_Web_leonard_dubois.jpg",
+   bio:"Léonard studies diversity within gut bacterial species. Using thousands of genomes from public databases, including species never grown in a lab, he measures how gene content and gene order differ between strains, with a pangenome-graph approach. This reveals the finest differences in metabolic function between microbiomes, for example in health and disease."},
+  // add more members here: {name:"…", role:"…", img:"…", bio:"…"} (img and bio are optional)
+];
+const ALUMNI = [];  // e.g. ["Name (PhD, 2027 → Company)"]; the Alumni line appears once this has entries
+
+const TOOLS = [
+  {kind:"database", name:"proGenomes", desc:"Nearly 2 million consistently annotated, quality-controlled bacterial and archaeal genomes from 30,000+ species, with habitat annotations, species representatives and precomputed pangenomes.", links:{Website:"https://progenomes.embl.de/", Paper:"https://doi.org/10.1093/nar/gkaf1208"}},
+  {kind:"software", name:"mOTUs", desc:"Marker-gene-based taxonomic profiling of metagenomes and metatranscriptomes, including species without reference genomes, plus transcriptional activity and strain populations.", links:{Website:"https://www.motus-tool.org/", GitHub:"https://github.com/motu-tool/mOTUs", Paper:"https://doi.org/10.1186/s40168-022-01410-z"}},
+  {kind:"database", name:"mOTUs-db", desc:"The mOTUs online database: web-accessible genomic context for taxonomic profiles of microbial communities.", links:{Website:"https://motus-db.org/", Paper:"https://doi.org/10.1093/nar/gkae1004"}},
+];
+
+// Selected from ORCID. tags: host & health | ecology | evolution | multi-omics | tools & databases ; mark the PI's name with * to highlight it
+const PUBS = [
+  {y:2026, t:"Microbiota-mediated induction of beige adipocytes in response to dietary cues", a:"T. Tanoue, M. Nagayama, A. J. A. Roochana, …, *D. R. Mende*, …, K. Honda", j:"Nature", doi:"10.1038/s41586-026-10205-3", tags:["host & health"]},
+  {y:2026, t:"Unbinned contigs expand known diversity in the global microbiome", a:"V. Prasoodanan PK, O. M. Maistrenko, A. Fullam, …, *D. R. Mende*, …, T. S. B. Schmidt", j:"Nature Microbiology", doi:"10.1038/s41564-026-02314-6", tags:["ecology","evolution"]},
+  {y:2026, t:"proGenomes4: providing 2 million accurately and consistently annotated high-quality prokaryotic genomes", a:"A. Fullam, I. Letunic, O. M. Maistrenko, …, *D. R. Mende*", j:"Nucleic Acids Research", doi:"10.1093/nar/gkaf1208", tags:["tools & databases"]},
+  {y:2026, t:"Unique ecology of co-occurring functionally and phylogenetically undescribed species in the infant oral microbiome", a:"N. Pucci, A. M. Kaan, J. Ujčič-Voortman, A. P. Verhoeff, E. Zaura, *D. R. Mende*", j:"PLOS Computational Biology", doi:"10.1371/journal.pcbi.1013185", tags:["ecology","evolution"]},
+  {y:2026, t:"bifidoAnnotator: fine-grained annotation of bifidobacterial glycoside hydrolases for human milk glycan utilization", a:"N. Pucci, *D. R. Mende*", j:"Microbial Genomics", doi:"10.1099/mgen.0.001702", tags:["tools & databases","host & health"]},
+  {y:2025, t:"The mOTUs online database provides web-accessible genomic context to taxonomic profiling of microbial communities", a:"M. Dmitrijeva, H.-J. Ruscheweyh, L. Feer, …, *D. R. Mende*, …, S. Sunagawa", j:"Nucleic Acids Research", doi:"10.1093/nar/gkae1004", tags:["tools & databases"]},
+  {y:2025, t:"Priority effects, nutrition and milk glycan-metabolic potential drive Bifidobacterium longum subspecies dynamics in the infant gut microbiome", a:"N. Pucci, J. Ujčič-Voortman, A. P. Verhoeff, *D. R. Mende*", j:"PeerJ", doi:"10.7717/peerj.18602", tags:["ecology","host & health"]},
+  {y:2024, t:"SPIRE: a Searchable, Planetary-scale mIcrobiome REsource", a:"T. S. B. Schmidt, A. Fullam, P. Ferretti, …, *D. R. Mende*, …, P. Bork", j:"Nucleic Acids Research", doi:"10.1093/nar/gkad943", tags:["tools & databases","ecology"]},
+  {y:2023, t:"proGenomes3: approaching one million accurately and consistently annotated high-quality prokaryotic genomes", a:"A. Fullam, I. Letunic, T. S. B. Schmidt, …, *D. R. Mende*", j:"Nucleic Acids Research", doi:"10.1093/nar/gkac1078", tags:["tools & databases"]},
+  {y:2023, t:"eggNOG 6.0: enabling comparative genomics across 12 535 organisms", a:"A. Hernández-Plaza, D. Szklarczyk, J. Botas, …, *D. R. Mende*, …, J. Huerta-Cepas", j:"Nucleic Acids Research", doi:"10.1093/nar/gkac1022", tags:["tools & databases","evolution"]},
+  {y:2022, t:"Cultivation-independent genomes greatly expand taxonomic-profiling capabilities of mOTUs across various environments", a:"H.-J. Ruscheweyh, A. Milanese, L. Paoli, …, *D. R. Mende*, …, S. Sunagawa", j:"Microbiome", doi:"10.1186/s40168-022-01410-z", tags:["tools & databases"]},
+  {y:2022, t:"Towards the biogeography of prokaryotic genes", a:"L. P. Coelho, R. Alves, Á. Rodríguez del Río, …, *D. R. Mende*, …, P. Bork", j:"Nature", doi:"10.1038/s41586-021-04233-4", tags:["ecology","evolution"]},
+  {y:2022, t:"Complex marine microbial communities partition metabolism of scarce resources over the diel cycle", a:"D. Muratore, A. K. Boysen, M. J. Harke, …, *D. R. Mende*, …, J. S. Weitz", j:"Nature Ecology & Evolution", doi:"10.1038/s41559-021-01606-w", tags:["multi-omics","ecology"]},
+  {y:2022, t:"Metagenomic DNA sequencing for semi-quantitative pathogen detection from urine: a prospective, laboratory-based, proof-of-concept study", a:"V. A. Janes, S. Matamoros, P. Munk, …, *D. R. Mende*, …, C. Schultsz", j:"The Lancet Microbe", doi:"10.1016/s2666-5247(22)00088-x", tags:["host & health"]},
+  {y:2021, t:"GUNC: detection of chimerism and contamination in prokaryotic genomes", a:"A. Orakov, A. Fullam, L. P. Coelho, S. Khedkar, D. Szklarczyk, *D. R. Mende*, T. S. B. Schmidt, P. Bork", j:"Genome Biology", doi:"10.1186/s13059-021-02393-0", tags:["tools & databases"]},
+  {y:2019, t:"Microbial abundance, activity and population genomic profiling with mOTUs2", a:"A. Milanese, *D. R. Mende*, L. Paoli, …, S. Sunagawa", j:"Nature Communications", doi:"10.1038/s41467-019-08844-4", tags:["tools & databases","multi-omics"]},
+  {y:2017, t:"Environmental drivers of a microbial genomic transition zone in the ocean's interior", a:"*D. R. Mende*, J. A. Bryant, F. O. Aylward, J. M. Eppley, T. Nielsen, D. M. Karl, E. F. DeLong", j:"Nature Microbiology", doi:"10.1038/s41564-017-0008-3", tags:["ecology","evolution"]},
+  {y:2015, t:"Structure and function of the global ocean microbiome", a:"S. Sunagawa, L. P. Coelho, S. Chaffron, …, *D. R. Mende*, … et al.", j:"Science", doi:"10.1126/science.1261359", tags:["ecology"]},
+  {y:2015, t:"Inter-individual differences in the gene content of human gut bacterial species", a:"A. Zhu, S. Sunagawa, *D. R. Mende*, P. Bork", j:"Genome Biology", doi:"10.1186/s13059-015-0646-9", tags:["evolution","host & health"]},
+  {y:2013, t:"Accurate and universal delineation of prokaryotic species", a:"*D. R. Mende*, S. Sunagawa, G. Zeller, P. Bork", j:"Nature Methods", doi:"10.1038/nmeth.2575", tags:["evolution","tools & databases"]},
+  {y:2013, t:"Metagenomic species profiling using universal phylogenetic marker genes", a:"S. Sunagawa, *D. R. Mende*, G. Zeller, …, P. Bork", j:"Nature Methods", doi:"10.1038/nmeth.2693", tags:["tools & databases"]},
+  {y:2013, t:"Genomic variation landscape of the human gut microbiome", a:"S. Schloissnig, M. Arumugam, S. Sunagawa, …, *D. R. Mende*, …, P. Bork", j:"Nature", doi:"10.1038/nature11711", tags:["evolution","host & health"]},
+  {y:2011, t:"Enterotypes of the human gut microbiome", a:"M. Arumugam, J. Raes, …, *D. R. Mende*, …, P. Bork", j:"Nature", doi:"10.1038/nature09944", tags:["ecology","host & health"]},
+  {y:2010, t:"A human gut microbial gene catalogue established by metagenomic sequencing", a:"J. Qin, R. Li, …, *D. R. Mende*, …, J. Wang", j:"Nature", doi:"10.1038/nature08821", tags:["host & health","multi-omics"]},
+];
+
+// Background photos: a random one is shown on each visit, then they rotate every ~16 s at the top
+// and change as visitors scroll into each section. pos = which part of the photo stays in view.
+const PHOTOS = [
+  {src:"img/bg/sakura-river.jpg",  cap:"Cherry blossoms, Tokyo",  pos:"center 40%"},
+  {src:"img/bg/fuji-lake.jpg",     cap:"Mt. Fuji",                pos:"center 30%"},
+  {src:"img/bg/tokyo-skyline.jpg", cap:"Tokyo skyline",           pos:"center 55%"},
+  {src:"img/bg/fuji-sunset.jpg",   cap:"Fuji at sunset",          pos:"center 45%"},
+  {src:"img/bg/above-clouds.jpg",  cap:"Above the clouds",        pos:"center 55%"},
+];
+
+const NEWS = [
+  {d:"2026-10", t:"New preprint on strain dynamics in natural communities is out on bioRxiv."},
+  {d:"2026-09", t:"Welcome to our new PhD student joining the multi-omics team!"},
+  {d:"2026-06", t:"Lab members presented three posters at ISME."},
+];
+/* ================================================== */
+
+const pal = ["#2ECC40","#FFDC00","#FF851B","#FF4136","#7FDBFF"];
+const initials = n => n.split(/\s+/).map(w=>w[0]).slice(0,2).join("");
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.getElementById("team").innerHTML = TEAM.map((m,i)=>`
+  <div class="member reveal${m.bio?" wide":""}"><div class="avatar" style="background:${pal[i%pal.length]}">${m.img?`<img src="${m.img}" alt="">`:esc(initials(m.name))}</div>
+  <div><b>${esc(m.name)}</b><span>${esc(m.role)}</span>${m.bio?`<p>${esc(m.bio)}</p>`:""}</div></div>`).join("") +
+  `<a class="member you reveal" href="mailto:mende@keio.jp"><div class="avatar">+</div><b>You?</b><span>Join us</span></a>`;
+document.getElementById("alumni").innerHTML = ALUMNI.length ? `<b>Alumni</b> · ${ALUMNI.map(esc).join(" · ")}` : "";
+
+document.getElementById("toolgrid").innerHTML = TOOLS.map(t=>`
+  <article class="tool reveal"><div class="kind">${esc(t.kind)}</div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
+  <div class="links">${Object.entries(t.links).map(([k,v])=>`<a href="${v}">${esc(k)} ↗</a>`).join("")}</div></article>`).join("");
+
+document.getElementById("newsgrid").innerHTML = NEWS.map(n=>`<article class="reveal"><time>${n.d}</time><p>${esc(n.t)}</p></article>`).join("");
+
+// publications with filter + show more
+const tags = ["all", ...new Set(PUBS.flatMap(p=>p.tags))];
+let active = "all", shown = 8;
+const fEl = document.getElementById("filters"), pEl = document.getElementById("pubs"), moreBtn = document.getElementById("more");
+fEl.innerHTML = tags.map(t=>`<button data-t="${t}">${t}</button>`).join("");
+fEl.onclick = e => { if(e.target.dataset.t){ active = e.target.dataset.t; shown = 8; renderPubs(); } };
+moreBtn.onclick = () => { shown += 10; renderPubs(); };
+function renderPubs(){
+  fEl.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.t===active));
+  const list = PUBS.filter(p=>active==="all"||p.tags.includes(active)).sort((a,b)=>b.y-a.y);
+  pEl.innerHTML = list.slice(0,shown).map(p=>`
+    <li class="pub"><span class="yr">${p.y}</span><div><h3>${esc(p.t)}</h3>
+    <p>${esc(p.a).replace(/\*(.+?)\*/g,'<span class="me">$1</span>')}. <i>${esc(p.j)}</i> · <a href="https://doi.org/${p.doi}" target="_blank" rel="noopener">DOI ↗</a></p></div></li>`).join("");
+  moreBtn.style.display = list.length > shown ? "" : "none";
+}
+renderPubs();
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+// nav
+const hdr = document.querySelector("header"), menuBtn = document.querySelector(".menu-btn"), navUl = document.querySelector(".nav ul");
+addEventListener("scroll", () => hdr.classList.toggle("scrolled", scrollY > 10), {passive:true});
+menuBtn.onclick = () => { const o = navUl.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", o); };
+navUl.onclick = e => { if(e.target.tagName==="A") navUl.classList.remove("open"); };
+
+// background photos
+(() => {
+  const stage = document.getElementById("bgstage"), shade = document.getElementById("bgshade"), cap = document.getElementById("photoCap");
+  const hero = document.querySelector(".hero"), n = PHOTOS.length;
+  if (!n) return;
+  const layers = PHOTOS.map(p => { const d = document.createElement("div"); d.className = "ph"; d.style.backgroundPosition = p.pos || "center"; stage.appendChild(d); return d; });
+  const load = i => { if (!layers[i].style.backgroundImage) layers[i].style.backgroundImage = `url("${PHOTOS[i].src}")`; };
+  let cur = -1;
+  const show = i => {
+    i = ((i % n) + n) % n; if (i === cur) return;
+    load(i); load((i + 1) % n);                         // preload the next one
+    layers.forEach((l, j) => l.classList.toggle("on", j === i));
+    cap.textContent = PHOTOS[i].cap ? "◐ " + PHOTOS[i].cap : ""; cur = i;
+  };
+  let base = Math.floor(Math.random() * n);             // random photo per visit
+  show(base);
+
+  // darken the photo as you scroll past the hero so text stays readable
+  const setShade = () => { const h = hero.offsetHeight || 1; shade.style.setProperty("--shade", (0.3 + 0.45 * Math.min(1, scrollY / (h * 0.8))).toFixed(3)); };
+  addEventListener("scroll", setShade, {passive:true}); setShade();
+
+  // a new photo for each section
+  const secs = [hero, ...document.querySelectorAll("main > section")];
+  let active = 0;
+  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { active = secs.indexOf(e.target); show(base + active); } }), {rootMargin:"-45% 0px -45% 0px"});
+  secs.forEach(s => so.observe(s));
+
+  // slow rotation while at the top of the page
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    setInterval(() => { if (active === 0 && !document.hidden) { base++; show(base); } }, 16000);
+})();
+
+// reveal on scroll
+const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12});
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* ============ hero: radial phylogeny with omics rings ============ */
+const heroImg = document.getElementById("heroImg");
+const usePlaceholder = () => {
+(() => {
+  const cv = document.getElementById("tree"), ctx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let seed = 7; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const N = 96;
+  const build = (n, d) => {
+    const node = {len: d ? 0.25 + rnd() * 0.75 : 0, kids: [], n};
+    if (n > 1) { const k = Math.max(1, Math.min(n - 1, Math.round(n * (0.25 + rnd() * 0.5)))); node.kids = [build(k, d + 1), build(n - k, d + 1)]; }
+    return node;
+  };
+  const root = build(N, 0), leaves = [], nodes = [];
+  let ci = 0;
+  (function lay(nd, r0, color){
+    nd.r0 = r0; nd.r1 = r0 + nd.len;
+    if (!color && nd.n <= 22 && nd.n >= 6) color = pal[ci++ % pal.length];
+    nd.color = color; nodes.push(nd);
+    if (!nd.kids.length) { nd.a = leaves.length / N * Math.PI * 2; leaves.push(nd); nd.ph = rnd() * 6.28; nd.amp = [rnd(), rnd(), rnd()]; return; }
+    nd.kids.forEach(k => lay(k, nd.r1, color));
+    nd.a = (nd.kids[0].a + nd.kids[1].a) / 2; nd.amin = nd.kids[0].a; nd.amax = nd.kids[1].a;
+  })(root, 0, null);
+  const maxR = Math.max(...leaves.map(l => l.r1));
+  leaves.forEach(l => l.r1 = maxR); // ultrametric-looking tips
+  document.getElementById("nleaf").textContent = N;
+
+  let W, S, start = performance.now();
+  const resize = () => { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; cv.width = W * dpr; cv.height = W * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  addEventListener("resize", resize); resize();
+
+  function draw(now){
+    const t = (now - start) / 1000, grow = reduce ? 1 : Math.min(1, t / 3.2), ease = 1 - Math.pow(1 - grow, 3);
+    const cx = W / 2, cy = W / 2 - W * 0.02, R = W * 0.30, k = R / maxR, rot = reduce ? 0 : t * 0.03;
+    ctx.clearRect(0, 0, W, W);
+    ctx.lineCap = "round";
+    const g = ease * maxR;
+    const P = (a, r) => [cx + Math.cos(a + rot) * r * k, cy + Math.sin(a + rot) * r * k];
+    for (const nd of nodes) {
+      ctx.strokeStyle = nd.color ? nd.color + "cc" : "#7088a3"; ctx.lineWidth = nd.color ? 1.3 : 1.1;
+      if (nd.len && g > nd.r0) {
+        const [x0, y0] = P(nd.a, nd.r0), [x1, y1] = P(nd.a, Math.min(nd.r1, g));
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+      if (nd.kids.length && g >= nd.r1) {
+        ctx.strokeStyle = nd.kids[0].color ? nd.kids[0].color + "cc" : "#7088a3";
+        ctx.beginPath(); ctx.arc(cx, cy, nd.r1 * k, nd.amin + rot, nd.amax + rot); ctx.stroke();
+      }
+    }
+    // omics rings (fade in after tree)
+    const ring = reduce ? 1 : Math.max(0, Math.min(1, (t - 2.6) / 1.2));
+    if (ring > 0) {
+      const cols = ["#2ECC40", "#FFDC00", "#FF4136"], step = Math.PI * 2 / N;
+      leaves.forEach(l => {
+        // clade band
+        ctx.strokeStyle = (l.color || "#7088a3"); ctx.globalAlpha = ring * .9; ctx.lineWidth = W * 0.012;
+        ctx.beginPath(); ctx.arc(cx, cy, R + W * 0.025, l.a + rot - step * .45, l.a + rot + step * .45); ctx.stroke();
+        // DNA / RNA / protein bars
+        for (let j = 0; j < 3; j++) {
+          const base = R + W * (0.048 + j * 0.05);
+          const v = j === 0 ? 0.35 + 0.65 * l.amp[0] : Math.max(0.05, l.amp[j] * (0.55 + 0.45 * Math.sin(t * (0.6 + j * 0.25) + l.ph + j)));
+          const h = W * 0.04 * v * ring;
+          const [x0, y0] = P(l.a, (base) / k), [x1, y1] = P(l.a, (base + h) / k);
+          ctx.strokeStyle = cols[j]; ctx.globalAlpha = ring * (0.35 + 0.6 * v); ctx.lineWidth = Math.max(1.2, W * 0.007);
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = "#FFDC00"; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 7); ctx.fill();
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+};
+// show the real figure if it exists, otherwise the animated placeholder
+const showImg = () => { heroImg.hidden = false; heroImg.closest(".viz").classList.add("has-img"); document.getElementById("tree").remove(); document.getElementById("heroCap").remove(); };
+if (heroImg.complete && heroImg.naturalWidth) showImg();
+else { heroImg.onload = showImg; heroImg.onerror = usePlaceholder; if (heroImg.complete) usePlaceholder(); }
+</script>
+</body>
+</html>
