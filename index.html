@@ -396,9 +396,10 @@ const PHOTOS = [
 ];
 
 const NEWS = [
-  {d:"2026-10", t:"New preprint on strain dynamics in natural communities is out on bioRxiv."},
-  {d:"2026-09", t:"Welcome to our new PhD student joining the multi-omics team!"},
-  {d:"2026-06", t:"Lab members presented three posters at ISME."},
+  // newest first; url is optional and adds a "Read the paper" link
+  {d:"2026-12", t:"Our new lab website is online!"},
+  {d:"2026-04", t:"bifidoAnnotator is out in Microbial Genomics: fine-grained annotation of bifidobacterial glycoside hydrolases to predict human milk glycan utilization.", url:"https://doi.org/10.1099/mgen.0.001702"},
+  {d:"2026-03", t:"Out in Nature, together with the Honda group: gut microbiota induce beige adipocytes in response to dietary cues.", url:"https://doi.org/10.1038/s41586-026-10205-3"},
 ];
 /* ================================================== */
 
@@ -416,7 +417,7 @@ document.getElementById("toolgrid").innerHTML = TOOLS.map(t=>`
   <article class="tool reveal"><div class="kind">${esc(t.kind)}</div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p>
   <div class="links">${Object.entries(t.links).map(([k,v])=>`<a href="${v}">${esc(k)} ↗</a>`).join("")}</div></article>`).join("");
 
-document.getElementById("newsgrid").innerHTML = NEWS.map(n=>`<article class="reveal"><time>${n.d}</time><p>${esc(n.t)}</p></article>`).join("");
+document.getElementById("newsgrid").innerHTML = NEWS.map(n=>`<article class="reveal"><time>${n.d}</time><p>${esc(n.t)}${n.url?` <a href="${n.url}" target="_blank" rel="noopener">Read the paper ↗</a>`:""}</p></article>`).join("");
 
 // publications with filter + show more
 const tags = ["all", ...new Set(PUBS.flatMap(p=>p.tags))];
